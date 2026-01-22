@@ -8,7 +8,13 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { FieldCard } from './field-card'
@@ -17,6 +23,22 @@ import { FieldEditorModal } from './field-editor-modal'
 import { Plus, Save, Eye, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { restrictToVerticalAxis, restrictToParentElement } from '@dnd-kit/modifiers'
 
 interface FormBuilderProps {
   form?: Form
@@ -27,7 +49,7 @@ export function FormBuilder({ form, mode }: FormBuilderProps) {
   const router = useRouter()
   const [title, setTitle] = useState(form?.title || '')
   const [description, setDescription] = useState(form?.description || '')
-  const [isActive, setIsActive] = useState(form?.isActive ?? true)
+  const [isActive, setIsActive] = useState(form?.isActive ?? false)
   const [isPublic, setIsPublic] = useState(form?.isPublic ?? true)
   const [fields, setFields] = useState<FormFieldType[]>(
     form?.fields || [...lockedFields]
@@ -35,6 +57,35 @@ export function FormBuilder({ form, mode }: FormBuilderProps) {
   const [isSaving, setIsSaving] = useState(false)
   const [showTemplates, setShowTemplates] = useState(false)
   const [editingField, setEditingField] = useState<FormFieldType | null>(null)
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+
+    if (over && active.id !== over.id) {
+      setFields((items) => {
+        const oldIndex = items.findIndex((item) => item.id === active.id)
+        const newIndex = items.findIndex((item) => item.id === over.id)
+
+        // Don't allow dragging locked fields or dropping onto locked fields
+        if (items[oldIndex].locked || items[newIndex].locked) {
+          return items
+        }
+
+        return arrayMove(items, oldIndex, newIndex)
+      })
+    }
+  }
 
   const handleAddField = (field: FormFieldType) => {
     setFields((prev) => [...prev, field])
@@ -53,19 +104,6 @@ export function FormBuilder({ form, mode }: FormBuilderProps) {
 
   const handleRemoveField = (fieldId: string) => {
     setFields((prev) => prev.filter((f) => f.id !== fieldId))
-  }
-
-  const handleMoveField = (index: number, direction: 'up' | 'down') => {
-    const newFields = [...fields]
-    const targetIndex = direction === 'up' ? index - 1 : index + 1
-
-    if (targetIndex < 0 || targetIndex >= newFields.length) return
-
-    // Don't allow moving past locked fields
-    if (newFields[targetIndex].locked) return
-
-    ;[newFields[index], newFields[targetIndex]] = [newFields[targetIndex], newFields[index]]
-    setFields(newFields)
   }
 
   const handleSave = async () => {
@@ -150,22 +188,32 @@ export function FormBuilder({ form, mode }: FormBuilderProps) {
           </CardHeader>
           <CardContent className="space-y-3">
             {fields.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-muted-foreground">
                 No fields added yet. Click "Add Field" to get started.
               </div>
             ) : (
-              fields.map((field, index) => (
-                <FieldCard
-                  key={field.id}
-                  field={field}
-                  index={index}
-                  totalFields={fields.length}
-                  onEdit={() => handleEditField(field)}
-                  onRemove={() => handleRemoveField(field.id)}
-                  onMoveUp={() => handleMoveField(index, 'up')}
-                  onMoveDown={() => handleMoveField(index, 'down')}
-                />
-              ))
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+                modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+              >
+                <SortableContext
+                  items={fields.map((f) => f.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <div className="space-y-3">
+                    {fields.map((field) => (
+                      <FieldCard
+                        key={field.id}
+                        field={field}
+                        onEdit={() => handleEditField(field)}
+                        onRemove={() => handleRemoveField(field.id)}
+                      />
+                    ))}
+                  </div>
+                </SortableContext>
+              </DndContext>
             )}
           </CardContent>
         </Card>
@@ -178,25 +226,61 @@ export function FormBuilder({ form, mode }: FormBuilderProps) {
             <CardTitle>Settings</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="isActive"
-                checked={isActive}
-                onCheckedChange={(checked) => setIsActive(!!checked)}
-              />
-              <Label htmlFor="isActive" className="cursor-pointer">
-                Accept submissions
-              </Label>
+            <div className="space-y-2">
+              <Label htmlFor="isActive">Accept submissions</Label>
+              <Select
+                value={isActive ? 'active' : 'inactive'}
+                onValueChange={(value) => setIsActive(value === 'active')}
+              >
+                <SelectTrigger id="isActive">
+                  <div className="flex items-center gap-2">
+                    <div className={`h-2 w-2 rounded-full ${isActive ? 'bg-green-500' : 'bg-gray-400'}`} />
+                    {isActive ? 'Active' : 'Inactive'}
+                  </div>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">
+                    <div className="flex items-center gap-2">
+                      <div className="h-2 w-2 rounded-full bg-green-500" />
+                      Active
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="inactive">
+                    <div className="flex items-center gap-2">
+                      <div className="h-2 w-2 rounded-full bg-gray-400" />
+                      Inactive
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="isPublic"
-                checked={isPublic}
-                onCheckedChange={(checked) => setIsPublic(!!checked)}
-              />
-              <Label htmlFor="isPublic" className="cursor-pointer">
-                Publicly visible
-              </Label>
+            <div className="space-y-2">
+              <Label htmlFor="isPublic">Visibility</Label>
+              <Select
+                value={isPublic ? 'public' : 'private'}
+                onValueChange={(value) => setIsPublic(value === 'public')}
+              >
+                <SelectTrigger id="isPublic">
+                  <div className="flex items-center gap-2">
+                    <div className={`h-2 w-2 rounded-full ${isPublic ? 'bg-blue-500' : 'bg-gray-400'}`} />
+                    {isPublic ? 'Public' : 'Private'}
+                  </div>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="public">
+                    <div className="flex items-center gap-2">
+                      <div className="h-2 w-2 rounded-full bg-blue-500" />
+                      Public
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="private">
+                    <div className="flex items-center gap-2">
+                      <div className="h-2 w-2 rounded-full bg-gray-400" />
+                      Private
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </CardContent>
         </Card>
