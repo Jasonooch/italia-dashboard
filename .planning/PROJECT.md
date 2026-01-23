@@ -2,7 +2,7 @@
 
 ## What This Is
 
-A form builder dashboard for Italia Lacrosse that enables creating, managing, and collecting submissions from custom forms. Connected to a Payload CMS backend for data persistence and user authentication. Currently undergoing a UI refresh to modernize the interface and improve the form building experience.
+A form builder and contact management dashboard for Italia Lacrosse that enables creating custom forms, managing submissions, and tracking player recruitment pipelines. Connected to a Payload CMS backend for data persistence and user authentication.
 
 ## Core Value
 
@@ -14,39 +14,59 @@ Staff can quickly create professional forms and manage submissions without techn
 
 <!-- Shipped and confirmed working. -->
 
-- ✓ User authentication with JWT tokens — existing
-- ✓ Create, edit, and delete forms — existing
-- ✓ Form builder with drag-and-drop field reordering — existing
-- ✓ 8 field types (text, email, phone, textarea, select, checkbox, number, date) — existing
-- ✓ Locked Name/Email fields on forms — existing
-- ✓ Form preview mode — existing
-- ✓ View and manage form submissions — existing
-- ✓ Export submissions to CSV — existing
-- ✓ Dashboard with collapsible sidebar navigation — existing
+- ✓ User authentication with JWT tokens — v1.0
+- ✓ Create, edit, and delete forms — v1.0
+- ✓ Form builder with drag-and-drop field reordering — v1.0
+- ✓ 8 field types (text, email, phone, textarea, select, checkbox, number, date) — v1.0
+- ✓ Locked Name/Email fields on forms — v1.0
+- ✓ Form preview mode — v1.0
+- ✓ View and manage form submissions — v1.0
+- ✓ Export submissions to CSV — v1.0
+- ✓ Dashboard with collapsible sidebar navigation — v1.0
+- ✓ Consistent shadcn/ui components across entire dashboard — v1.0 UI Refresh
+- ✓ Custom theme with Italia Lacrosse brand colors — v1.0 UI Refresh
+- ✓ Proper typography scale and hierarchy — v1.0 UI Refresh
+- ✓ Responsive design (320px to desktop) — v1.0 UI Refresh
+
+## Current Milestone: v1.1 Contact Management
+
+**Goal:** Build CRM for player recruitment pipeline with status tracking and program organization.
+
+**Target features:**
+- Contact database with CSV import
+- Contact types: Player, Donor, Coach
+- Men's and Women's program views
+- Players Pool with status progression (Candidate → Pending → Citizen)
+- Heritage Team tracking
+- Contact detail sheets with notes and edit capabilities
+- Filterable and sortable contact tables
 
 ### Active
 
-<!-- Current scope: UI refresh milestone -->
+<!-- Current scope: Contact management milestone -->
 
-- [ ] Consistent shadcn/ui components across entire dashboard
-- [ ] Custom theme with distinctive fonts (not Inter/Roboto/Arial)
-- [ ] Committed color palette that feels intentional
-- [ ] Fix text overflow issues throughout
-- [ ] Refine card styling (less blocky, better spacing)
-- [ ] Polish forms list page
-- [ ] Polish form builder page
-- [ ] Polish submissions table
-- [ ] Polish sidebar and header
-- [ ] Proper typography scale and hierarchy
-- [ ] Consistent spacing using 8px grid system
-- [ ] Responsive design refinements
+- [ ] Contact database with comprehensive fields (name, email, phone, position, education, lineage, address, notes)
+- [ ] CSV import for bulk contact creation
+- [ ] Main contacts list with filtering and sorting
+- [ ] Contact detail sheet with inline editing
+- [ ] Notes/history tracking on contacts
+- [ ] Contact type assignment (Player, Donor, Coach)
+- [ ] Men's Program section with Players Pool and Heritage Team
+- [ ] Women's Program section with Players Pool and Heritage Team
+- [ ] Donors section
+- [ ] Coaches section
+- [ ] Status progression tracking (Candidate → Pending → Citizen)
+- [ ] Heritage Team assignment
 
 ### Out of Scope
 
-<!-- Future milestones — not this refresh -->
+<!-- Future milestones — not this contact management release -->
 
-- Contact management system — future milestone per research doc
-- Project management / task tracking — future milestone per research doc
+- API integration for Interest Form on website — deferred until website is built
+- Advanced contact search/filtering (saved filters, complex queries) — v1.2+
+- Email integration (send emails from dashboard) — future milestone
+- Document/file attachments to contacts — future milestone
+- Project management / task tracking — future milestone
 - Conditional logic in forms (show/hide fields) — future milestone
 - Multi-page forms — future milestone
 - Additional field types beyond current 8 — future milestone
@@ -54,8 +74,6 @@ Staff can quickly create professional forms and manage submissions without techn
 - Save & resume for form submissions — future milestone
 - Real-time collaboration features — future milestone
 - Comments and @mentions — future milestone
-- Multiple project views (Kanban, Gantt, Calendar) — future milestone
-- Workflow automation — future milestone
 
 ## Context
 
@@ -90,4 +108,4 @@ Staff can quickly create professional forms and manage submissions without techn
 | Dashboard-appropriate design | Follow Anthropic design principles but adapted for tool UI, not marketing site | — Pending |
 
 ---
-*Last updated: 2026-01-22 after initialization*
+*Last updated: 2026-01-22 after v1.1 Contact Management milestone start*
