@@ -39,6 +39,9 @@ export interface Form {
   fields: FormField[]
   isActive: boolean
   isPublic: boolean
+  createContact?: boolean
+  contactType?: 'player' | 'donor' | 'coach'
+  contactFieldMapping?: Record<string, string>
   createdBy?: {
     id: number
     email: string

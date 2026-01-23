@@ -20,7 +20,8 @@ import { Separator } from '@/components/ui/separator'
 import { FieldCard } from './field-card'
 import { FieldTemplatesModal } from './field-templates'
 import { FieldEditorModal } from './field-editor-modal'
-import { Plus, Save, Eye, Loader2 } from 'lucide-react'
+import { Plus, Save, Eye, Loader2, Users, ArrowRight } from 'lucide-react'
+import { Checkbox } from '@/components/ui/checkbox'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import {
@@ -57,6 +58,15 @@ export function FormBuilder({ form, mode }: FormBuilderProps) {
   const [isSaving, setIsSaving] = useState(false)
   const [showTemplates, setShowTemplates] = useState(false)
   const [editingField, setEditingField] = useState<FormFieldType | null>(null)
+
+  // Contact Integration
+  const [createContact, setCreateContact] = useState(form?.createContact ?? false)
+  const [contactType, setContactType] = useState<'player' | 'donor' | 'coach'>(
+    form?.contactType || 'player'
+  )
+  const [contactFieldMapping, setContactFieldMapping] = useState<Record<string, string>>(
+    form?.contactFieldMapping || {}
+  )
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -121,6 +131,9 @@ export function FormBuilder({ form, mode }: FormBuilderProps) {
         fields,
         isActive,
         isPublic,
+        createContact,
+        contactType,
+        contactFieldMapping,
       }
 
       const url = mode === 'edit' ? `/api/forms/${form?.id}` : '/api/forms'
@@ -282,6 +295,113 @@ export function FormBuilder({ form, mode }: FormBuilderProps) {
                 </SelectContent>
               </Select>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              Contact Integration
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="createContact"
+                checked={createContact}
+                onCheckedChange={(checked) => setCreateContact(checked as boolean)}
+              />
+              <Label
+                htmlFor="createContact"
+                className="text-sm font-normal cursor-pointer"
+              >
+                Auto-create contacts from submissions
+              </Label>
+            </div>
+
+            {createContact && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="contactType">Default Contact Type</Label>
+                  <Select
+                    value={contactType}
+                    onValueChange={(value: 'player' | 'donor' | 'coach') => setContactType(value)}
+                  >
+                    <SelectTrigger id="contactType">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="player">Player</SelectItem>
+                      <SelectItem value="donor">Donor</SelectItem>
+                      <SelectItem value="coach">Coach</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <Separator />
+
+                <div className="space-y-3">
+                  <Label className="text-sm font-medium">Field Mapping</Label>
+                  <p className="text-xs text-muted-foreground">
+                    Map form fields to contact database fields
+                  </p>
+
+                  {fields.length > 0 && (
+                    <div className="space-y-2 max-h-64 overflow-y-auto">
+                      {fields.map((field) => (
+                        <div key={field.id} className="flex items-center gap-2 text-sm">
+                          <span className="text-muted-foreground min-w-[100px] truncate">
+                            {field.label}
+                          </span>
+                          <ArrowRight className="h-3 w-3 text-muted-foreground flex-shrink-0" />
+                          <Select
+                            value={contactFieldMapping[field.name] || ''}
+                            onValueChange={(value) => {
+                              setContactFieldMapping((prev) => ({
+                                ...prev,
+                                [field.name]: value || undefined,
+                              }))
+                            }}
+                          >
+                            <SelectTrigger className="h-8 text-xs">
+                              <SelectValue placeholder="Select field..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="">None</SelectItem>
+                              <SelectItem value="firstName">First Name *</SelectItem>
+                              <SelectItem value="lastName">Last Name *</SelectItem>
+                              <SelectItem value="email">Email *</SelectItem>
+                              <SelectItem value="phone">Phone</SelectItem>
+                              <SelectItem value="program">Program</SelectItem>
+                              <SelectItem value="position">Position</SelectItem>
+                              <SelectItem value="playerStatus">Player Status</SelectItem>
+                              <SelectItem value="education">Education</SelectItem>
+                              <SelectItem value="graduationYear">Graduation Year</SelectItem>
+                              <SelectItem value="currentLocation">Current Location</SelectItem>
+                              <SelectItem value="lineage">Italian Lineage</SelectItem>
+                              <SelectItem value="address.street">Address - Street</SelectItem>
+                              <SelectItem value="address.city">Address - City</SelectItem>
+                              <SelectItem value="address.state">Address - State</SelectItem>
+                              <SelectItem value="address.zip">Address - Zip</SelectItem>
+                              <SelectItem value="address.country">Address - Country</SelectItem>
+                              <SelectItem value="notes">Notes</SelectItem>
+                              <SelectItem value="tags">Tags</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {fields.length === 0 && (
+                    <p className="text-xs text-muted-foreground italic">
+                      Add form fields first to configure mapping
+                    </p>
+                  )}
+                </div>
+              </>
+            )}
           </CardContent>
         </Card>
 
