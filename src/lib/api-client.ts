@@ -1,4 +1,5 @@
 import type { Form, FormSubmission, PaginatedResponse, AuthResponse, User } from '@/types/forms'
+import type { Contact } from '@/types/contacts'
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_API_URL || 'https://italia-lacrosse-payload.jasonorlando14.workers.dev'
 
@@ -137,6 +138,74 @@ export async function updateSubmissionStatus(
   return apiRequest<{ doc: FormSubmission }>(`/api/form-submissions/${id}`, {
     method: 'PATCH',
     body: { status },
+    token,
+  })
+}
+
+export async function deleteSubmission(
+  id: number | string,
+  token: string
+): Promise<void> {
+  await apiRequest(`/api/form-submissions/${id}`, {
+    method: 'DELETE',
+    token,
+  })
+}
+
+// Contacts
+export async function getContacts(
+  token: string,
+  filters?: {
+    contactType?: string
+    program?: string
+    playerStatus?: string
+  }
+): Promise<PaginatedResponse<Contact>> {
+  let endpoint = '/api/contacts?limit=100&sort=-createdAt'
+
+  if (filters?.contactType) {
+    endpoint += `&where[contactType][equals]=${filters.contactType}`
+  }
+  if (filters?.program) {
+    endpoint += `&where[program][equals]=${filters.program}`
+  }
+  if (filters?.playerStatus) {
+    endpoint += `&where[playerStatus][equals]=${filters.playerStatus}`
+  }
+
+  return apiRequest<PaginatedResponse<Contact>>(endpoint, { token })
+}
+
+export async function getContact(id: number | string, token: string): Promise<Contact> {
+  return apiRequest<Contact>(`/api/contacts/${id}`, { token })
+}
+
+export async function createContact(
+  data: Partial<Contact>,
+  token: string
+): Promise<{ doc: Contact }> {
+  return apiRequest<{ doc: Contact }>('/api/contacts', {
+    method: 'POST',
+    body: data,
+    token,
+  })
+}
+
+export async function updateContact(
+  id: number | string,
+  data: Partial<Contact>,
+  token: string
+): Promise<{ doc: Contact }> {
+  return apiRequest<{ doc: Contact }>(`/api/contacts/${id}`, {
+    method: 'PATCH',
+    body: data,
+    token,
+  })
+}
+
+export async function deleteContact(id: number | string, token: string): Promise<void> {
+  await apiRequest(`/api/contacts/${id}`, {
+    method: 'DELETE',
     token,
   })
 }

@@ -37,7 +37,6 @@ Staff can quickly create professional forms and manage submissions without techn
 - Contact types: Player, Donor, Coach
 - Men's and Women's program views
 - Players Pool with status progression (Candidate → Pending → Citizen)
-- Heritage Team tracking
 - Contact detail sheets with notes and edit capabilities
 - Filterable and sortable contact tables
 
@@ -51,17 +50,17 @@ Staff can quickly create professional forms and manage submissions without techn
 - [ ] Contact detail sheet with inline editing
 - [ ] Notes/history tracking on contacts
 - [ ] Contact type assignment (Player, Donor, Coach)
-- [ ] Men's Program section with Players Pool and Heritage Team
-- [ ] Women's Program section with Players Pool and Heritage Team
+- [ ] Men's Program section with Players Pool
+- [ ] Women's Program section with Players Pool
 - [ ] Donors section
 - [ ] Coaches section
 - [ ] Status progression tracking (Candidate → Pending → Citizen)
-- [ ] Heritage Team assignment
 
 ### Out of Scope
 
 <!-- Future milestones — not this contact management release -->
 
+- Heritage Team roster management — need better team/roster system (future milestone)
 - API integration for Interest Form on website — deferred until website is built
 - Advanced contact search/filtering (saved filters, complex queries) — v1.2+
 - Email integration (send emails from dashboard) — future milestone

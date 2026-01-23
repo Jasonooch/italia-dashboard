@@ -58,9 +58,9 @@ export default async function SubmissionsPage({ params }: SubmissionsPageProps) 
       {submissions.docs.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <Inbox className="h-12 w-12 text-gray-300 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-1">No submissions yet</h3>
-            <p className="text-sm text-gray-500 mb-4">
+            <Inbox className="h-12 w-12 text-muted-foreground/50 mb-4" />
+            <h3 className="text-lg font-medium text-foreground mb-1">No submissions yet</h3>
+            <p className="text-sm text-muted-foreground mb-4">
               Submissions will appear here once people fill out this form.
             </p>
             <Link href={`/dashboard/forms/${form.id}/preview`}>

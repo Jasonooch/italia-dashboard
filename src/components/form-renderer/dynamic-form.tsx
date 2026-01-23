@@ -219,7 +219,7 @@ export function DynamicForm({ fields, onSubmit, isPreview }: DynamicFormProps) {
                 </FormLabel>
                 <Select onValueChange={formField.onChange} defaultValue={formField.value as string}>
                   <FormControl>
-                    <SelectTrigger>
+                    <SelectTrigger className="w-full">
                       <SelectValue placeholder="Select an option" />
                     </SelectTrigger>
                   </FormControl>

@@ -33,15 +33,15 @@ export function Header({ user }: HeaderProps) {
     .toUpperCase()
 
   return (
-    <header className="h-16 border-b bg-white px-4 flex items-center justify-between">
+    <header className="h-16 border-b bg-background px-4 flex items-center justify-between">
       <SidebarTrigger className="-ml-1" />
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<button className="flex items-center gap-3 rounded-lg p-2 hover:bg-gray-100 transition-colors" />}
+          render={<button className="flex items-center gap-3 rounded-lg p-2 hover:bg-muted transition-colors" />}
         >
-          <span className="text-sm text-gray-600">{user.email}</span>
+          <span className="text-sm text-muted-foreground hidden sm:inline">{user.email}</span>
           <Avatar className="h-8 w-8">
-            <AvatarFallback className="bg-[var(--color-azz)] text-white text-xs">
+            <AvatarFallback className="bg-azz text-white text-xs font-medium">
               {initials}
             </AvatarFallback>
           </Avatar>

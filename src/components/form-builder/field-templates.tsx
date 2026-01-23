@@ -49,17 +49,17 @@ export function FieldTemplatesModal({
               Common Fields
               <Badge variant="secondary">Lacrosse</Badge>
             </h3>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {commonTemplates.map((template) => (
                 <Button
                   key={template.name}
                   variant="outline"
-                  className="h-auto py-3 px-4 justify-start text-left"
+                  className="h-auto py-3 px-4 justify-start text-left overflow-hidden"
                   onClick={() => handleSelect(template)}
                 >
-                  <div>
-                    <div className="font-medium">{template.label}</div>
-                    <div className="text-xs text-gray-500">{template.description}</div>
+                  <div className="min-w-0">
+                    <div className="font-medium truncate">{template.label}</div>
+                    <div className="text-xs text-muted-foreground line-clamp-1">{template.description}</div>
                   </div>
                 </Button>
               ))}
@@ -70,17 +70,17 @@ export function FieldTemplatesModal({
 
           <div>
             <h3 className="font-medium mb-3">Custom Fields</h3>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {customTemplates.map((template) => (
                 <Button
                   key={template.name}
                   variant="outline"
-                  className="h-auto py-3 px-4 justify-start text-left"
+                  className="h-auto py-3 px-4 justify-start text-left overflow-hidden"
                   onClick={() => handleSelect(template)}
                 >
-                  <div>
-                    <div className="font-medium">{template.label}</div>
-                    <div className="text-xs text-gray-500">{template.description}</div>
+                  <div className="min-w-0">
+                    <div className="font-medium truncate">{template.label}</div>
+                    <div className="text-xs text-muted-foreground line-clamp-1">{template.description}</div>
                   </div>
                 </Button>
               ))}

@@ -30,7 +30,7 @@ import {
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, enabled: true },
   { name: 'Forms', href: '/dashboard/forms', icon: FileText, enabled: true },
-  { name: 'Contacts', href: '/dashboard/contacts', icon: Users, enabled: false },
+  { name: 'Contacts', href: '/dashboard/contacts', icon: Users, enabled: true },
   { name: 'Projects', href: '/dashboard/projects', icon: FolderKanban, enabled: false },
 ]
 

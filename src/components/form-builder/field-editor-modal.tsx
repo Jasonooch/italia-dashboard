@@ -100,7 +100,7 @@ export function FieldEditorModal({
               placeholder="fieldName"
               className="font-mono"
             />
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               Used internally to identify the field. No spaces allowed.
             </p>
           </div>

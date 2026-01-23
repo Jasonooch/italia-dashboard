@@ -7,59 +7,59 @@
 
 ### Theme Foundation
 
-- [ ] **THEME-01**: Brand colors (navy, azzurro) exposed as Tailwind utilities
-- [ ] **THEME-02**: Typography scale established with clear hierarchy
-- [ ] **THEME-03**: Consistent spacing using design token scale
-- [ ] **THEME-04**: Dark mode works correctly with all theme changes
+- [x] **THEME-01**: Brand colors (navy, azzurro) exposed as Tailwind utilities
+- [x] **THEME-02**: Typography scale established with clear hierarchy
+- [x] **THEME-03**: Consistent spacing using design token scale
+- [x] **THEME-04**: Dark mode works correctly with all theme changes
 
 ### Card Styling
 
-- [ ] **CARD-01**: Cards use flexible widths, no fixed pixel values
-- [ ] **CARD-02**: Consistent card padding using design scale (p-6 default)
-- [ ] **CARD-03**: Subtle hover states (shadow, slight lift)
-- [ ] **CARD-04**: Text overflow handled with truncation/line-clamp
+- [x] **CARD-01**: Cards use flexible widths, no fixed pixel values
+- [x] **CARD-02**: Consistent card padding using design scale (p-6 default)
+- [x] **CARD-03**: Subtle hover states (shadow, slight lift)
+- [x] **CARD-04**: Text overflow handled with truncation/line-clamp
 
 ### Typography
 
-- [ ] **TYPE-01**: Page titles use consistent h1 styling (text-3xl font-bold)
-- [ ] **TYPE-02**: Card titles properly sized (text-lg font-semibold)
-- [ ] **TYPE-03**: Secondary text uses muted-foreground consistently
-- [ ] **TYPE-04**: No arbitrary font sizes (use scale only)
+- [x] **TYPE-01**: Page titles use consistent h1 styling (text-3xl font-bold)
+- [x] **TYPE-02**: Card titles properly sized (text-lg font-semibold)
+- [x] **TYPE-03**: Secondary text uses muted-foreground consistently
+- [x] **TYPE-04**: No arbitrary font sizes (use scale only)
 
 ### Forms List Page
 
-- [ ] **LIST-01**: Form cards display cleanly at all viewport sizes
-- [ ] **LIST-02**: Long form titles truncate with tooltip
-- [ ] **LIST-03**: Empty state guides user to create first form
-- [ ] **LIST-04**: Loading state shows skeleton cards
+- [x] **LIST-01**: Form cards display cleanly at all viewport sizes
+- [x] **LIST-02**: Long form titles truncate with tooltip
+- [x] **LIST-03**: Empty state guides user to create first form
+- [x] **LIST-04**: Loading state shows skeleton cards
 
 ### Form Builder Page
 
-- [ ] **BUILD-01**: Field cards have consistent styling
-- [ ] **BUILD-02**: Drag-and-drop feedback is clear and visible
-- [ ] **BUILD-03**: Form preview matches final submission view
-- [ ] **BUILD-04**: Save/publish actions have clear visual states
+- [x] **BUILD-01**: Field cards have consistent styling
+- [x] **BUILD-02**: Drag-and-drop feedback is clear and visible
+- [x] **BUILD-03**: Form preview matches final submission view
+- [x] **BUILD-04**: Save/publish actions have clear visual states
 
 ### Submissions Table
 
-- [ ] **TABLE-01**: Table rows have hover states
-- [ ] **TABLE-02**: Long content truncates appropriately
-- [ ] **TABLE-03**: Status badges use semantic colors
-- [ ] **TABLE-04**: Empty state provides guidance
+- [x] **TABLE-01**: Table rows have hover states
+- [x] **TABLE-02**: Long content truncates appropriately
+- [x] **TABLE-03**: Status badges use semantic colors
+- [x] **TABLE-04**: Empty state provides guidance
 
 ### Sidebar & Header
 
-- [ ] **NAV-01**: Active navigation item clearly indicated
-- [ ] **NAV-02**: Sidebar collapse/expand works smoothly
-- [ ] **NAV-03**: Header actions properly aligned
-- [ ] **NAV-04**: Brand presence in sidebar (colors, optional logo)
+- [x] **NAV-01**: Active navigation item clearly indicated
+- [x] **NAV-02**: Sidebar collapse/expand works smoothly
+- [x] **NAV-03**: Header actions properly aligned
+- [x] **NAV-04**: Brand presence in sidebar (colors, optional logo)
 
 ### Responsive Design
 
-- [ ] **RESP-01**: Dashboard usable at 320px width (mobile)
-- [ ] **RESP-02**: No horizontal scroll at any viewport
-- [ ] **RESP-03**: Touch targets minimum 44x44px
-- [ ] **RESP-04**: Cards stack properly on mobile
+- [x] **RESP-01**: Dashboard usable at 320px width (mobile)
+- [x] **RESP-02**: No horizontal scroll at any viewport
+- [x] **RESP-03**: Touch targets minimum 44x44px
+- [x] **RESP-04**: Cards stack properly on mobile
 
 ## v2 Requirements (Future)
 
@@ -94,38 +94,38 @@ Explicitly excluded from UI refresh. Future milestones.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| THEME-01 | Phase 1 | Pending |
-| THEME-02 | Phase 1 | Pending |
-| THEME-03 | Phase 1 | Pending |
-| THEME-04 | Phase 1 | Pending |
-| TYPE-01 | Phase 1 | Pending |
-| TYPE-02 | Phase 1 | Pending |
-| TYPE-03 | Phase 1 | Pending |
-| TYPE-04 | Phase 1 | Pending |
-| CARD-01 | Phase 2 | Pending |
-| CARD-02 | Phase 2 | Pending |
-| CARD-03 | Phase 2 | Pending |
-| CARD-04 | Phase 2 | Pending |
-| LIST-01 | Phase 2 | Pending |
-| LIST-02 | Phase 2 | Pending |
-| LIST-03 | Phase 2 | Pending |
-| LIST-04 | Phase 2 | Pending |
-| BUILD-01 | Phase 3 | Pending |
-| BUILD-02 | Phase 3 | Pending |
-| BUILD-03 | Phase 3 | Pending |
-| BUILD-04 | Phase 3 | Pending |
-| TABLE-01 | Phase 3 | Pending |
-| TABLE-02 | Phase 3 | Pending |
-| TABLE-03 | Phase 3 | Pending |
-| TABLE-04 | Phase 3 | Pending |
-| NAV-01 | Phase 4 | Pending |
-| NAV-02 | Phase 4 | Pending |
-| NAV-03 | Phase 4 | Pending |
-| NAV-04 | Phase 4 | Pending |
-| RESP-01 | Phase 4 | Pending |
-| RESP-02 | Phase 4 | Pending |
-| RESP-03 | Phase 4 | Pending |
-| RESP-04 | Phase 4 | Pending |
+| THEME-01 | Phase 1 | Done |
+| THEME-02 | Phase 1 | Done |
+| THEME-03 | Phase 1 | Done |
+| THEME-04 | Phase 1 | Done |
+| TYPE-01 | Phase 1 | Done |
+| TYPE-02 | Phase 1 | Done |
+| TYPE-03 | Phase 1 | Done |
+| TYPE-04 | Phase 1 | Done |
+| CARD-01 | Phase 2 | Done |
+| CARD-02 | Phase 2 | Done |
+| CARD-03 | Phase 2 | Done |
+| CARD-04 | Phase 2 | Done |
+| LIST-01 | Phase 2 | Done |
+| LIST-02 | Phase 2 | Done |
+| LIST-03 | Phase 2 | Done |
+| LIST-04 | Phase 2 | Done |
+| BUILD-01 | Phase 3 | Done |
+| BUILD-02 | Phase 3 | Done |
+| BUILD-03 | Phase 3 | Done |
+| BUILD-04 | Phase 3 | Done |
+| TABLE-01 | Phase 3 | Done |
+| TABLE-02 | Phase 3 | Done |
+| TABLE-03 | Phase 3 | Done |
+| TABLE-04 | Phase 3 | Done |
+| NAV-01 | Phase 4 | Done |
+| NAV-02 | Phase 4 | Done |
+| NAV-03 | Phase 4 | Done |
+| NAV-04 | Phase 4 | Done |
+| RESP-01 | Phase 4 | Done |
+| RESP-02 | Phase 4 | Done |
+| RESP-03 | Phase 4 | Done |
+| RESP-04 | Phase 4 | Done |
 
 **Coverage:**
 - v1 requirements: 32 total

@@ -18,7 +18,7 @@ export default async function DashboardLayout({
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset className="bg-gray-50">
+      <SidebarInset className="bg-muted">
         <Header user={session.user} />
         <main className="flex-1 overflow-y-auto p-6">{children}</main>
       </SidebarInset>
