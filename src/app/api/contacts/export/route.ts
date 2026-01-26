@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getToken } from '@/lib/auth'
-import { getContacts } from '@/lib/api-client'
+import type { Contact, PaginatedResponse } from '@/types/contacts'
+
+const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_API_URL || 'https://italia-lacrosse-payload.jasonorlando14.workers.dev'
 
 export async function GET(request: NextRequest) {
   const token = await getToken()
@@ -15,11 +17,31 @@ export async function GET(request: NextRequest) {
   const playerStatus = searchParams.get('playerStatus') || undefined
 
   try {
-    const contacts = await getContacts(token, {
-      contactType,
-      program,
-      playerStatus,
+    let endpoint = `${API_URL}/api/contacts?limit=100&sort=-createdAt`
+
+    if (contactType) {
+      endpoint += `&where[contactType][equals]=${contactType}`
+    }
+    if (program) {
+      endpoint += `&where[program][equals]=${program}`
+    }
+    if (playerStatus) {
+      endpoint += `&where[playerStatus][equals]=${playerStatus}`
+    }
+
+    const response = await fetch(endpoint, {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `JWT ${token}`,
+      },
+      cache: 'no-store',
     })
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts')
+    }
+
+    const contacts = await response.json() as PaginatedResponse<Contact>
 
     if (contacts.docs.length === 0) {
       return NextResponse.json({ error: 'No contacts to export' }, { status: 400 })

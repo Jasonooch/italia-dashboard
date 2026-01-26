@@ -125,15 +125,25 @@ export function FormBuilder({ form, mode }: FormBuilderProps) {
     setIsSaving(true)
 
     try {
-      const data = {
+      // Generate slug from title if creating new form
+      const slug = mode === 'create'
+        ? title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+        : undefined
+
+      const data: Record<string, unknown> = {
         title,
         description,
         fields,
         isActive,
         isPublic,
         createContact,
-        contactType,
-        contactFieldMapping,
+        ...(slug && { slug }),
+      }
+
+      // Only include contact integration fields if enabled
+      if (createContact) {
+        data.contactType = contactType
+        data.contactFieldMapping = contactFieldMapping
       }
 
       const url = mode === 'edit' ? `/api/forms/${form?.id}` : '/api/forms'

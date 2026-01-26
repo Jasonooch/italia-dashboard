@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getToken } from '@/lib/auth'
-import { getContact, updateContact, deleteContact } from '@/lib/api-client'
+
+const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_API_URL || 'https://italia-lacrosse-payload.jasonorlando14.workers.dev'
 
 export async function GET(
   request: NextRequest,
@@ -14,8 +15,21 @@ export async function GET(
 
   try {
     const { id } = await params
-    const contact = await getContact(id, token)
-    return NextResponse.json(contact)
+
+    const response = await fetch(`${API_URL}/api/contacts/${id}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `JWT ${token}`,
+      },
+      cache: 'no-store',
+    })
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch contact')
+    }
+
+    const data = await response.json()
+    return NextResponse.json(data)
   } catch (error) {
     console.error('Error fetching contact:', error)
     return NextResponse.json(
@@ -38,7 +52,21 @@ export async function PATCH(
   try {
     const { id } = await params
     const data = await request.json()
-    const result = await updateContact(id, data, token)
+
+    const response = await fetch(`${API_URL}/api/contacts/${id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `JWT ${token}`,
+      },
+      body: JSON.stringify(data),
+    })
+
+    if (!response.ok) {
+      throw new Error('Failed to update contact')
+    }
+
+    const result = await response.json()
     return NextResponse.json(result)
   } catch (error) {
     console.error('Error updating contact:', error)
@@ -61,7 +89,19 @@ export async function DELETE(
 
   try {
     const { id } = await params
-    await deleteContact(id, token)
+
+    const response = await fetch(`${API_URL}/api/contacts/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `JWT ${token}`,
+      },
+    })
+
+    if (!response.ok) {
+      throw new Error('Failed to delete contact')
+    }
+
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Error deleting contact:', error)
