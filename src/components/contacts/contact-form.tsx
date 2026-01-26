@@ -44,6 +44,10 @@ export function ContactForm({ contact, mode }: ContactFormProps) {
   const [zip, setZip] = useState(contact?.address?.zip || '')
   const [country, setCountry] = useState(contact?.address?.country || 'USA')
   const [lineage, setLineage] = useState(contact?.lineage || '')
+  const [dateOfBirth, setDateOfBirth] = useState(contact?.dateOfBirth || '')
+  const [highSchool, setHighSchool] = useState(contact?.highSchool || '')
+  const [professionalExperience, setProfessionalExperience] = useState(contact?.professionalExperience || '')
+  const [highlightTape, setHighlightTape] = useState(contact?.highlightTape || '')
   const [notes, setNotes] = useState(contact?.notes || '')
   const [internalNotes, setInternalNotes] = useState(contact?.internalNotes || '')
   const [tags, setTags] = useState(contact?.tags?.join(', ') || '')
@@ -68,11 +72,15 @@ export function ContactForm({ contact, mode }: ContactFormProps) {
         contactType,
         program: program || null,
         playerStatus: playerStatus || null,
-        position: position || undefined,
+        position: (position as any) || null,
         education: education || undefined,
         graduationYear: graduationYear ? parseInt(graduationYear, 10) : undefined,
         currentLocation: currentLocation || undefined,
-        lineage: lineage || undefined,
+        lineage: (lineage as any) || null,
+        dateOfBirth: dateOfBirth || undefined,
+        highSchool: highSchool || undefined,
+        professionalExperience: professionalExperience || undefined,
+        highlightTape: highlightTape || undefined,
         notes: notes || undefined,
         internalNotes: internalNotes || undefined,
         tags: tags ? tags.split(',').map(t => t.trim()).filter(Boolean) : undefined,
@@ -90,6 +98,39 @@ export function ContactForm({ contact, mode }: ContactFormProps) {
         }
       }
 
+      console.log('Submitting contact data:', JSON.stringify(contactData, null, 2))
+
+      // Start with absolute minimum required fields
+      const payloadData: any = {
+        firstName,
+        lastName,
+        email,
+      }
+
+      // Add fields one by one only if they have values
+      if (contactType) payloadData.contactType = contactType
+      if (phone) payloadData.phone = phone
+
+      // Only add source if editing existing contact
+      if (mode === 'edit' && contact?.source) {
+        payloadData.source = contact.source
+      } else if (mode === 'create') {
+        // Try adding source for new contacts
+        payloadData.source = 'manual'
+      }
+
+      // Add player-specific fields only if they're set
+      if (program && program !== '') payloadData.program = program
+      if (playerStatus && playerStatus !== '') payloadData.playerStatus = playerStatus
+      if (notes && notes !== '') payloadData.notes = notes
+      if (internalNotes && internalNotes !== '') payloadData.internalNotes = internalNotes
+
+      // Add tags array only if not empty
+      const tagArray = tags ? tags.split(',').map(t => t.trim()).filter(Boolean) : []
+      if (tagArray.length > 0) payloadData.tags = tagArray
+
+      console.log('Sending to Payload (minimal fields):', JSON.stringify(payloadData, null, 2))
+
       const endpoint = mode === 'create'
         ? '/api/contacts'
         : `/api/contacts/${contact!.id}`
@@ -97,16 +138,26 @@ export function ContactForm({ contact, mode }: ContactFormProps) {
       const response = await fetch(endpoint, {
         method: mode === 'create' ? 'POST' : 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(contactData),
+        body: JSON.stringify(payloadData),
       })
 
       if (!response.ok) {
-        throw new Error(`Failed to ${mode} contact`)
+        const errorData = await response.json().catch(() => ({}))
+        console.error('API Error:', errorData)
+        throw new Error(errorData.error || `Failed to ${mode} contact`)
       }
 
       const result = await response.json()
+      console.log('API Response:', result)
+
+      const contactId = result.doc?.id || result.id
+      if (!contactId) {
+        console.error('No ID in response:', result)
+        throw new Error('Invalid response from server')
+      }
+
       toast.success(`Contact ${mode === 'create' ? 'created' : 'updated'} successfully`)
-      router.push(`/dashboard/contacts/${result.doc.id}`)
+      router.push(`/dashboard/contacts/${contactId}`)
       router.refresh()
     } catch (error) {
       console.error('Form submission error:', error)
@@ -213,6 +264,11 @@ export function ContactForm({ contact, mode }: ContactFormProps) {
                     <SelectItem value="">None</SelectItem>
                     <SelectItem value="mens">Men&apos;s</SelectItem>
                     <SelectItem value="womens">Women&apos;s</SelectItem>
+                    <SelectItem value="boys-youth">Boys Youth</SelectItem>
+                    <SelectItem value="girls-youth">Girls Youth</SelectItem>
+                    <SelectItem value="fundraising">Fundraising</SelectItem>
+                    <SelectItem value="donor">Donor</SelectItem>
+                    <SelectItem value="coaching">Coaching</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -232,47 +288,93 @@ export function ContactForm({ contact, mode }: ContactFormProps) {
               </div>
             </div>
 
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="position">Position</Label>
+                <Select value={position} onValueChange={setPosition}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select position" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="attack">Attack</SelectItem>
+                    <SelectItem value="midfield">Midfield</SelectItem>
+                    <SelectItem value="lsm">LSM</SelectItem>
+                    <SelectItem value="defense">Defense</SelectItem>
+                    <SelectItem value="goalie">Goalie</SelectItem>
+                    <SelectItem value="faceoff">Face Off</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="dateOfBirth">Date of Birth</Label>
+                <Input
+                  id="dateOfBirth"
+                  type="date"
+                  value={dateOfBirth}
+                  onChange={(e) => setDateOfBirth(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="highSchool">High School</Label>
+                <Input
+                  id="highSchool"
+                  value={highSchool}
+                  onChange={(e) => setHighSchool(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="college">College</Label>
+                <Input
+                  id="college"
+                  value={education}
+                  onChange={(e) => setEducation(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="graduationYear">Graduation Year</Label>
+                <Input
+                  id="graduationYear"
+                  type="number"
+                  value={graduationYear}
+                  onChange={(e) => setGraduationYear(e.target.value)}
+                  placeholder="e.g., 2025"
+                />
+              </div>
+            </div>
+
             <div className="space-y-2">
-              <Label htmlFor="position">Position</Label>
+              <Label htmlFor="professionalExperience">Professional Experience</Label>
+              <Textarea
+                id="professionalExperience"
+                value={professionalExperience}
+                onChange={(e) => setProfessionalExperience(e.target.value)}
+                placeholder="Describe professional lacrosse experience..."
+                rows={3}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="highlightTape">Highlight Tape Link</Label>
               <Input
-                id="position"
-                value={position}
-                onChange={(e) => setPosition(e.target.value)}
-                placeholder="e.g., Attack, Midfield, Defense, Goalie"
+                id="highlightTape"
+                type="url"
+                value={highlightTape}
+                onChange={(e) => setHighlightTape(e.target.value)}
+                placeholder="https://youtube.com/..."
               />
             </div>
           </CardContent>
         </Card>
       )}
-
-      {/* Education */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Education</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="education">School/University</Label>
-              <Input
-                id="education"
-                value={education}
-                onChange={(e) => setEducation(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="graduationYear">Graduation Year</Label>
-              <Input
-                id="graduationYear"
-                type="number"
-                value={graduationYear}
-                onChange={(e) => setGraduationYear(e.target.value)}
-                placeholder="e.g., 2025"
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Location & Address */}
       <Card>
@@ -346,14 +448,22 @@ export function ContactForm({ contact, mode }: ContactFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="lineage">Italian Heritage/Lineage</Label>
-            <Textarea
-              id="lineage"
-              value={lineage}
-              onChange={(e) => setLineage(e.target.value)}
-              placeholder="Describe Italian heritage and family lineage..."
-              rows={4}
-            />
+            <Label htmlFor="lineage">Closest Italian Relative</Label>
+            <Select value={lineage} onValueChange={setLineage}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select lineage" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">None</SelectItem>
+                <SelectItem value="italian-citizen">I am an Italian citizen</SelectItem>
+                <SelectItem value="parent">Parent</SelectItem>
+                <SelectItem value="grandfather">Grandfather</SelectItem>
+                <SelectItem value="grandmother">Grandmother</SelectItem>
+                <SelectItem value="great-grandfather">Great-Grandfather</SelectItem>
+                <SelectItem value="great-grandmother">Great-Grandmother</SelectItem>
+                <SelectItem value="not-sure">I&apos;m not sure</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-2">

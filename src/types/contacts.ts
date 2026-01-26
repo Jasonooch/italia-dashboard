@@ -1,7 +1,9 @@
 export type ContactType = 'player' | 'donor' | 'coach'
-export type Program = 'mens' | 'womens'
+export type Program = 'mens' | 'womens' | 'boys-youth' | 'girls-youth' | 'fundraising' | 'donor' | 'coaching'
 export type PlayerStatus = 'candidate' | 'pending' | 'citizen'
 export type ContactSource = 'csv-import' | 'interest-form' | 'manual'
+export type Lineage = 'italian-citizen' | 'parent' | 'grandfather' | 'grandmother' | 'great-grandfather' | 'great-grandmother' | 'not-sure'
+export type Position = 'attack' | 'midfield' | 'lsm' | 'defense' | 'goalie' | 'faceoff'
 
 export interface ContactAddress {
   street?: string
@@ -19,12 +21,16 @@ export interface Contact {
   phone?: string
   contactType: ContactType
   program?: Program | null
-  position?: string
+  position?: Position | null
   playerStatus?: PlayerStatus | null
-  education?: string
+  dateOfBirth?: string
+  highSchool?: string
+  professionalExperience?: string
+  education?: string // Displayed as "College" in UI
   graduationYear?: number
   currentLocation?: string
-  lineage?: string
+  lineage?: Lineage | null
+  highlightTape?: string
   address?: ContactAddress
   notes?: string
   internalNotes?: string
@@ -47,13 +53,17 @@ export interface ContactImportRow {
   email: string
   phone?: string
   contactType?: ContactType
-  program?: Program
-  position?: string
+  program?: Program | string
+  position?: Position | string
   playerStatus?: PlayerStatus
-  education?: string
+  dateOfBirth?: string
+  highSchool?: string
+  professionalExperience?: string
+  education?: string // Maps to "College" column in CSV
   graduationYear?: string | number
   currentLocation?: string
-  lineage?: string
+  lineage?: Lineage | string
+  highlightTape?: string
   street?: string
   city?: string
   state?: string
@@ -71,4 +81,17 @@ export interface ContactImportResult {
     error: string
     data: Partial<ContactImportRow>
   }>
+}
+
+export interface PaginatedResponse<T> {
+  docs: T[]
+  totalDocs: number
+  limit: number
+  totalPages: number
+  page: number
+  pagingCounter: number
+  hasPrevPage: boolean
+  hasNextPage: boolean
+  prevPage: number | null
+  nextPage: number | null
 }

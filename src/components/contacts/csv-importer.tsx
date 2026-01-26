@@ -3,10 +3,17 @@
 import { useState, ChangeEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import Papa from 'papaparse'
-import { ContactImportRow, ContactImportResult } from '@/types/contacts'
+import { ContactImportResult } from '@/types/contacts'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import {
   Table,
   TableBody,
@@ -15,59 +22,47 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Upload, Download, FileText, CheckCircle2, XCircle, Loader2 } from 'lucide-react'
+import { Upload, Download, FileText, CheckCircle2, XCircle, Loader2, ArrowRight } from 'lucide-react'
 import { toast } from 'sonner'
 
-type ImportStep = 'upload' | 'preview' | 'importing' | 'complete'
+type ImportStep = 'upload' | 'mapping' | 'preview' | 'importing' | 'complete'
 
 export function CSVImporter() {
   const router = useRouter()
   const [step, setStep] = useState<ImportStep>('upload')
   const [file, setFile] = useState<File | null>(null)
-  const [parsedData, setParsedData] = useState<ContactImportRow[]>([])
+  const [csvHeaders, setCsvHeaders] = useState<string[]>([])
+  const [rawData, setRawData] = useState<Record<string, unknown>[]>([])
+  const [fieldMapping, setFieldMapping] = useState<Record<string, string>>({})
+  const [mappedData, setMappedData] = useState<Record<string, unknown>[]>([])
   const [importResult, setImportResult] = useState<ContactImportResult | null>(null)
 
-  const transformHeader = (header: string): string => {
-    // Normalize column names to match ContactImportRow fields
-    const normalized = header.toLowerCase().trim().replace(/[_\s]+/g, '')
-
-    const mapping: Record<string, string> = {
-      'firstname': 'firstName',
-      'first': 'firstName',
-      'lastname': 'lastName',
-      'last': 'lastName',
-      'email': 'email',
-      'phone': 'phone',
-      'phonenumber': 'phone',
-      'type': 'contactType',
-      'contacttype': 'contactType',
-      'program': 'program',
-      'position': 'position',
-      'status': 'playerStatus',
-      'playerstatus': 'playerStatus',
-      'school': 'education',
-      'education': 'education',
-      'graduationyear': 'graduationYear',
-      'gradyear': 'graduationYear',
-      'location': 'currentLocation',
-      'city': 'city',
-      'currentlocation': 'currentLocation',
-      'lineage': 'lineage',
-      'heritage': 'lineage',
-      'street': 'street',
-      'streetaddress': 'street',
-      'address': 'street',
-      'state': 'state',
-      'zip': 'zip',
-      'zipcode': 'zip',
-      'postalcode': 'zip',
-      'country': 'country',
-      'notes': 'notes',
-      'tags': 'tags',
-    }
-
-    return mapping[normalized] || header
-  }
+  const contactFields = [
+    { value: '', label: 'Skip this column' },
+    { value: 'firstName', label: 'First Name *', required: true },
+    { value: 'lastName', label: 'Last Name *', required: true },
+    { value: 'email', label: 'Email *', required: true },
+    { value: 'phone', label: 'Phone' },
+    { value: 'program', label: 'Program' },
+    { value: 'lineage', label: 'Lineage (closest Italian relative)' },
+    { value: 'dateOfBirth', label: 'Date of Birth' },
+    { value: 'position', label: 'Position' },
+    { value: 'highSchool', label: 'High School' },
+    { value: 'education', label: 'College' },
+    { value: 'professionalExperience', label: 'Professional Experience' },
+    { value: 'city', label: 'Town/City' },
+    { value: 'state', label: 'State' },
+    { value: 'country', label: 'Country' },
+    { value: 'highlightTape', label: 'Highlight Tape Link' },
+    { value: 'contactType', label: 'Contact Type (player/donor/coach)' },
+    { value: 'playerStatus', label: 'Player Status (candidate/pending/citizen)' },
+    { value: 'graduationYear', label: 'Graduation Year' },
+    { value: 'currentLocation', label: 'Current Location' },
+    { value: 'street', label: 'Street Address' },
+    { value: 'zip', label: 'Zip Code' },
+    { value: 'notes', label: 'Notes' },
+    { value: 'tags', label: 'Tags (comma-separated)' },
+  ]
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0]
@@ -84,19 +79,123 @@ export function CSVImporter() {
 
     Papa.parse(file, {
       header: true,
-      transformHeader,
       skipEmptyLines: true,
       complete: (results) => {
-        const data = results.data as ContactImportRow[]
-        setParsedData(data)
-        setStep('preview')
-        toast.success(`Parsed ${data.length} rows from CSV`)
+        const data = results.data as Record<string, unknown>[]
+        const headers = results.meta.fields || []
+
+        setCsvHeaders(headers)
+        setRawData(data)
+
+        // Auto-suggest mappings based on header names
+        const autoMapping: Record<string, string> = {}
+        headers.forEach(header => {
+          const normalized = header.toLowerCase().trim().replace(/[_\s]+/g, '').replace(/[?:]/g, '')
+
+          // Common mapping patterns
+          const patterns: Record<string, string> = {
+            'firstname': 'firstName',
+            'first': 'firstName',
+            'lastname': 'lastName',
+            'last': 'lastName',
+            'email': 'email',
+            'emailaddress': 'email',
+            'phone': 'phone',
+            'phonenumber': 'phone',
+            'pleaseselectyourinterestinitalialacrosse': 'program',
+            'interest': 'program',
+            'program': 'program',
+            'whoisyourclosestitalianborn relative': 'lineage',
+            'whoisyourclosestitalianrelative': 'lineage',
+            'closestitalianrelative': 'lineage',
+            'italianrelative': 'lineage',
+            'lineage': 'lineage',
+            'heritage': 'lineage',
+            'dateofbirth': 'dateOfBirth',
+            'dob': 'dateOfBirth',
+            'birthdate': 'dateOfBirth',
+            'position': 'position',
+            'highschoolattended': 'highSchool',
+            'highschool': 'highSchool',
+            'collegeattended': 'education',
+            'college': 'education',
+            'professionalexperience': 'professionalExperience',
+            'proexperience': 'professionalExperience',
+            'townofresidence': 'city',
+            'town': 'city',
+            'city': 'city',
+            'stateofresidence': 'state',
+            'state': 'state',
+            'countryofresidence': 'country',
+            'country': 'country',
+            'linktohighlighttapeifavailable': 'highlightTape',
+            'highlighttape': 'highlightTape',
+            'highlight': 'highlightTape',
+            'tape': 'highlightTape',
+            'video': 'highlightTape',
+            'type': 'contactType',
+            'contacttype': 'contactType',
+            'status': 'playerStatus',
+            'playerstatus': 'playerStatus',
+            'school': 'education',
+            'education': 'education',
+            'graduationyear': 'graduationYear',
+            'gradyear': 'graduationYear',
+            'location': 'currentLocation',
+            'currentlocation': 'currentLocation',
+            'street': 'street',
+            'streetaddress': 'street',
+            'address': 'street',
+            'zip': 'zip',
+            'zipcode': 'zip',
+            'postalcode': 'zip',
+            'notes': 'notes',
+            'tags': 'tags',
+          }
+
+          if (patterns[normalized]) {
+            autoMapping[header] = patterns[normalized]
+          }
+        })
+
+        setFieldMapping(autoMapping)
+        setStep('mapping')
+        toast.success(`Loaded ${data.length} rows with ${headers.length} columns`)
       },
       error: (error) => {
         console.error('CSV parse error:', error)
         toast.error('Failed to parse CSV file')
       },
     })
+  }
+
+  const handleMappingComplete = () => {
+    // Check if required fields are mapped
+    const requiredFields = ['firstName', 'lastName', 'email']
+    const mappedFields = Object.values(fieldMapping).filter(Boolean)
+    const missingRequired = requiredFields.filter(field => !mappedFields.includes(field))
+
+    if (missingRequired.length > 0) {
+      toast.error(`Missing required field mappings: ${missingRequired.join(', ')}`)
+      return
+    }
+
+    // Transform raw data using the mapping
+    const transformed = rawData.map(row => {
+      const mappedRow: Record<string, unknown> = {}
+
+      Object.entries(fieldMapping).forEach(([csvColumn, contactField]) => {
+        if (contactField && row[csvColumn] !== undefined) {
+          mappedRow[contactField] = row[csvColumn]
+        }
+      })
+
+      return mappedRow
+    })
+
+    setMappedData(transformed)
+    setStep('preview')
+    toast.success('Field mapping applied successfully')
   }
 
   const handleImport = async () => {
@@ -106,7 +205,7 @@ export function CSVImporter() {
       const response = await fetch('/api/contacts/import', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contacts: parsedData }),
+        body: JSON.stringify({ contacts: mappedData }),
       })
 
       if (!response.ok) {
@@ -135,20 +234,18 @@ export function CSVImporter() {
       'First Name',
       'Last Name',
       'Email',
-      'Phone',
-      'Contact Type',
-      'Program',
+      'Phone Number',
+      'Please select your interest in Italia Lacrosse',
+      'Who is your closest Italian born relative?',
+      'Date of Birth',
       'Position',
-      'Player Status',
-      'Education',
-      'Graduation Year',
-      'Current Location',
-      'Lineage',
-      'Street',
-      'City',
-      'State',
-      'Zip',
-      'Country',
+      'High School Attended',
+      'College Attended',
+      'Professional Experience',
+      'Town of Residence',
+      'State of Residence',
+      'Country of Residence',
+      'Link to highlight tape if available',
       'Notes',
       'Tags',
     ]
@@ -159,19 +256,17 @@ export function CSVImporter() {
         'Doe',
         'john.doe@example.com',
         '555-1234',
-        'player',
-        'mens',
+        'Men\'s',
+        'Grandfather',
+        '1998-05-15',
         'Attack',
-        'candidate',
-        'University of Example',
-        '2025',
-        'Los Angeles, CA',
-        'Grandfather from Rome',
-        '123 Main St',
-        'Los Angeles',
-        'CA',
-        '90001',
+        'Boston Latin School',
+        'University of Notre Dame',
+        'Premier Lacrosse League - 2 years',
+        'Boston',
+        'MA',
         'USA',
+        'https://youtube.com/example',
         'Contacted at tryout',
         '2024-tryout, priority',
       ],
@@ -201,7 +296,10 @@ export function CSVImporter() {
   const handleReset = () => {
     setStep('upload')
     setFile(null)
-    setParsedData([])
+    setCsvHeaders([])
+    setRawData([])
+    setFieldMapping({})
+    setMappedData([])
     setImportResult(null)
   }
 
@@ -244,7 +342,65 @@ export function CSVImporter() {
               </Button>
               <Button onClick={handleParseFile} disabled={!file}>
                 <FileText className="mr-2 h-4 w-4" />
-                Parse File
+                Next: Map Fields
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Mapping Step */}
+      {step === 'mapping' && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Map CSV Columns to Contact Fields</CardTitle>
+            <p className="text-sm text-muted-foreground mt-2">
+              Match your CSV columns to the contact database fields. Required fields are marked with *.
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2">
+              {csvHeaders.map((header) => (
+                <div key={header} className="flex items-center gap-3 p-3 border rounded-lg">
+                  <div className="flex-1">
+                    <p className="text-sm font-medium">{header}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Sample: {String(rawData[0]?.[header] || '-').substring(0, 50)}
+                    </p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                  <div className="w-64">
+                    <Select
+                      value={fieldMapping[header] || ''}
+                      onValueChange={(value) => {
+                        setFieldMapping(prev => ({
+                          ...prev,
+                          [header]: value || '',
+                        }))
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select field..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {contactFields.map((field) => (
+                          <SelectItem key={field.value} value={field.value}>
+                            {field.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-end gap-4 pt-4 border-t">
+              <Button variant="outline" onClick={handleReset}>
+                Cancel
+              </Button>
+              <Button onClick={handleMappingComplete}>
+                Next: Preview Data
               </Button>
             </div>
           </CardContent>
@@ -256,7 +412,10 @@ export function CSVImporter() {
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Preview ({parsedData.length} contacts)</CardTitle>
+              <CardTitle>Preview ({mappedData.length} contacts)</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Review the mapped data before importing
+              </p>
             </CardHeader>
             <CardContent>
               <div className="rounded-md border overflow-x-auto">
@@ -272,33 +431,33 @@ export function CSVImporter() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {parsedData.slice(0, 10).map((row, index) => (
+                    {mappedData.slice(0, 10).map((row, index) => (
                       <TableRow key={index}>
-                        <TableCell>{row.firstName}</TableCell>
-                        <TableCell>{row.lastName}</TableCell>
-                        <TableCell>{row.email}</TableCell>
-                        <TableCell>{row.contactType || 'player'}</TableCell>
-                        <TableCell>{row.program || '-'}</TableCell>
-                        <TableCell>{row.playerStatus || '-'}</TableCell>
+                        <TableCell>{String(row.firstName || '-')}</TableCell>
+                        <TableCell>{String(row.lastName || '-')}</TableCell>
+                        <TableCell>{String(row.email || '-')}</TableCell>
+                        <TableCell>{String(row.contactType || 'player')}</TableCell>
+                        <TableCell>{String(row.program || '-')}</TableCell>
+                        <TableCell>{String(row.playerStatus || '-')}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
               </div>
-              {parsedData.length > 10 && (
+              {mappedData.length > 10 && (
                 <p className="text-sm text-muted-foreground mt-4">
-                  Showing first 10 of {parsedData.length} rows
+                  Showing first 10 of {mappedData.length} rows
                 </p>
               )}
             </CardContent>
           </Card>
 
           <div className="flex items-center justify-end gap-4">
-            <Button variant="outline" onClick={handleReset}>
-              Cancel
+            <Button variant="outline" onClick={() => setStep('mapping')}>
+              Back to Mapping
             </Button>
             <Button onClick={handleImport}>
-              Import {parsedData.length} Contact{parsedData.length !== 1 ? 's' : ''}
+              Import {mappedData.length} Contact{mappedData.length !== 1 ? 's' : ''}
             </Button>
           </div>
         </div>
